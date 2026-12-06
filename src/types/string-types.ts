@@ -1,19 +1,24 @@
 type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 type OneToNine = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 
-type MinuteStart = "0" | "1" | "2" | "3" | "4" | "5";
-
 type Year = `20${Digit}${Digit}`;
 type Month = `0${OneToNine}` | `1${0 | 1 | 2}`;
 type Day = `${0}${OneToNine}` | `${1 | 2}${Digit}` | `3${0 | 1}`;
 
-type Hour = `0${Digit}` | `1${OneToNine}` | `2${"0" | "1" | "2" | "3"}`;
-type Minute = `${MinuteStart}${Digit}`;
+/**
+ * Format of `"2026-12-01"`
+ */
+export type MeteoDateString = `${Year}-${Month}-${Day}` & { __brand: "date-time" };
+/**
+ * Format of `"23:59"`
+ */
+export type MeteoTimeString = `${number}${number}:${number}${number}` & { __brand: "date-time" };
 
-export type MeteoDateString = `${Year}-${Month}-${Day}`;
-export type MeteoTimeString = `${Hour}:${Minute}`;
-
-export type MeteoDateTime = `${number}-${number}-${number}T${MeteoTimeString}`;
+/**
+ * Format of `"2026-12-01T23:59"`
+ */
+export type MeteoDateTime =
+	`${number}${number}${number}${number}-${number}${number}-${number}${number}T${MeteoTimeString}`;
 
 export type MeteoWeatherCodes =
 	// 	Clear sky

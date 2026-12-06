@@ -2,14 +2,15 @@ import { WindDirectionToString } from "@/mappers/wind-direction-to-string";
 import type { IGeoData } from "@/types/app-ctx";
 import type {
 	CurrentWeatherFields,
+	DailyWeatherFields,
 	ForecastItem,
 	MeteoRawResponse,
 	OpenMeteoError,
 	OpenMeteoResult
 } from "@/types/meteo-api";
-import type { MeteoDateTime, MeteoWeatherCodes } from "@/types/string-types";
+import type { MeteoDateString, MeteoDateTime, MeteoWeatherCodes } from "@/types/string-types";
 import { GetFromCache, StoreToCache } from "./cache";
-import { DateTimeToHourLabel } from "./helpers";
+import { DateTimeToHourLabel, FormatDateStringToLocalAmPm } from "./helpers";
 
 /**
  * Fetches weather data from OpenMeteo and updates the sensor state.
@@ -26,9 +27,12 @@ export async function FetchOpenMeteoWeather({
 	const params = new URLSearchParams({
 		latitude,
 		longitude,
-		hourly: "is_day,apparent_temperature,precipitation_probability,uv_index,weather_code",
+		hourly:
+			"is_day,apparent_temperature,precipitation_probability,precipitation,uv_index,weather_code",
 		current:
-			"is_day,temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,relative_humidity_2m,precipitation,weather_code,uv_index",
+			"is_day,temperature_2m,precipitation,apparent_temperature,wind_speed_10m,wind_direction_10m,relative_humidity_2m,precipitation,weather_code,uv_index",
+		daily:
+			"sunrise,sunset,precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min",
 		// Get the client's timezone
 		timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 		forecast_days: "2",
@@ -58,37 +62,20 @@ export async function FetchOpenMeteoWeather({
 
 		// --- Load "Current" data ---
 		const current = data.current;
-		const precipAsOneDecimal = parseFloat(current.precipitation.toFixed(1));
-
-		const currentAttrs: CurrentWeatherFields = {
-			label: "now", // Helps with typing
-			code: current.weather_code ?? "0",
-			time: current.time,
-			isDay: current.is_day,
-			//
-			uvIndex: Math.round(current.uv_index),
-			realTemp: Math.round(current.temperature_2m),
-			humidity: Math.round(current.relative_humidity_2m),
-			windSpeed: Math.round(current.wind_speed_10m),
-			windDir: WindDirectionToString(current.wind_direction_10m),
-			feelsLikeTemp: Math.round(current.apparent_temperature),
-			precipPercent: precipAsOneDecimal <= 0.1 ? 0 : precipAsOneDecimal
-		};
 
 		// programmimng
-		const currentTimeRoundedToHour = current.time.replace(
-			/T(\d+):\d\d$/,
-			"T$1:00"
-		) as MeteoDateTime;
+		const currentHourString = current.time.replace(/T(\d+):\d\d$/, "T$1:00") as MeteoDateTime;
 
 		// --- Update Hourly forecast ---
 		const hourly = data.hourly;
 		const hourlyForecast: ForecastItem[] = [];
-		const nowIdx = hourly.time.indexOf(currentTimeRoundedToHour);
+		const nowHourlyIdx = hourly.time.indexOf(currentHourString);
 
 		for (let i = 0; i < hourly.time.length; i++) {
-			// Earlier than "current" data
-			if (i <= nowIdx) continue;
+			// Earlier than "current" data, skip
+			if (i <= nowHourlyIdx) {
+				continue;
+			}
 
 			hourlyForecast.push({
 				time: hourly.time[i]! as MeteoDateTime,
@@ -103,13 +90,59 @@ export async function FetchOpenMeteoWeather({
 			});
 
 			// Only take first 12 hours
-			if (hourlyForecast.length >= 12) break;
+			if (hourlyForecast.length >= 12) {
+				break;
+			}
 		}
+
+		//#region Build "current" data
+		const currentAttrs: CurrentWeatherFields = {
+			label: "now", // Helps with typing
+			code: current.weather_code ?? "0",
+			time: current.time,
+			isDay: current.is_day,
+			//
+			uvIndex: Math.round(current.uv_index),
+			realTemp: Math.round(current.temperature_2m),
+			humidity: Math.round(current.relative_humidity_2m),
+			windSpeed: Math.round(current.wind_speed_10m),
+			windDir: WindDirectionToString(current.wind_direction_10m),
+			feelsLikeTemp: Math.round(current.apparent_temperature),
+			precipPercent: 0
+		};
+
+		if (nowHourlyIdx >= 0) {
+			// The "current" object doesn't have precip percent, so we need
+			// to pull it from the hourly
+			currentAttrs.precipPercent = Math.round(hourly.precipitation_probability[nowHourlyIdx]);
+		}
+		//#endregion
+
+		//#region Daily weather
+		const dailyData = data.daily;
+		const currentDayString = current.time.split("T")[0] as MeteoDateString;
+
+		const dailyInfoIdx = dailyData.time.indexOf(currentDayString);
+
+		const dailyAttrs: DailyWeatherFields = {
+			sunrise: FormatDateStringToLocalAmPm(dailyData.sunrise[dailyInfoIdx]),
+			sunset: FormatDateStringToLocalAmPm(dailyData.sunset[dailyInfoIdx]),
+			precip_total: dailyData.precipitation_sum[dailyInfoIdx].toFixed(1),
+			max_precip_prob: Math.round(dailyData.precipitation_probability_max[dailyInfoIdx]),
+			temp_range: `${Math.round(dailyData.temperature_2m_min[dailyInfoIdx])} - ${Math.round(dailyData.temperature_2m_max[dailyInfoIdx])}`
+		};
+		//#endregion
 
 		var asResult: OpenMeteoResult = {
 			current: currentAttrs,
 			forecast: hourlyForecast,
-			timezone: data.timezone
+			day: dailyAttrs,
+			timezone: data.timezone,
+			units: {
+				temperature: data.current_units.apparent_temperature,
+				precipitation: data.current_units.precipitation == "mm" ? "mm" : "in",
+				windSpeed: data.current_units.wind_speed_10m
+			}
 		};
 
 		// Cache for future loads

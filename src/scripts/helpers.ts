@@ -54,3 +54,35 @@ export function GetHourMinuteFromTime(time: MeteoDateTime | MeteoTimeString): Me
 
 	return time as MeteoTimeString;
 }
+
+/**
+ * Determines if the string is a {@link MeteoDateTime} format
+ */
+function IsDateTime(time: string): time is MeteoDateTime {
+	return time.length == 16 && time.indexOf("T") == 10;
+}
+
+/**
+ * Converts the {@link time} string into "local am/pm" display
+ *
+ * @example "12:12pm"
+ * @example "1:04am"
+ */
+export function FormatDateStringToLocalAmPm(time: MeteoDateTime | MeteoTimeString): string {
+	const timeOnlyString: MeteoTimeString = IsDateTime(time)
+		? (time.split("T")[1] as MeteoTimeString)
+		: time;
+
+	if (timeOnlyString.length != 5) {
+		console.error("Invalid time string", time);
+		return "missing_time";
+	}
+
+	const [hoursStr, minString] = timeOnlyString.split(":");
+	let hours = parseInt(hoursStr, 10);
+
+	const period = hours >= 12 ? "pm" : "am";
+	hours = hours % 12 || 12;
+
+	return `${hours}:${minString}${period}`;
+}
