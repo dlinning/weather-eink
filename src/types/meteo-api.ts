@@ -21,16 +21,16 @@ export interface DailyWeatherFields {
 	sunset: string;
 
 	/**
-	 * @example "0.35"
+	 * @example 0.35
 	 */
-	precip_total: string;
+	precip_total: number;
 
 	/**
 	 * @example 49 // 49%
 	 */
 	max_precip_prob: number;
 
-	/** @example "-0 - 32" */
+	/** @example "-14 - 32" */
 	temp_range: string;
 }
 

@@ -62,3 +62,33 @@ export type MeteoWeatherCodes =
 	//  *	Thunderstorm with slight and heavy hail
 	| "96"
 	| "99";
+
+/**
+ * Converts a {@link MeteoWeatherCodes} to a "nice" condition name
+ */
+export function CodeToConditionName(code: MeteoWeatherCodes): string {
+	const int = parseInt(code);
+
+	switch (true) {
+		case int >= 45 && int <= 48:
+			return "Foggy";
+		case int >= 51 && int <= 55:
+			return "Drizzle";
+		case int >= 61 && int <= 65:
+		case int >= 80 && int <= 86:
+			return "Rain";
+		case int >= 56 && int <= 57:
+		case int == 66 || int == 67:
+			return "Freezing Rain";
+		case int == 71 || int == 73 || int == 77:
+			return "Snowy";
+		case int == 75:
+			return "Heavy Snow";
+		case int >= 95:
+			return "Thunderstorm";
+		case int == 3:
+			return "Overcast";
+		default:
+			return "Clear";
+	}
+}

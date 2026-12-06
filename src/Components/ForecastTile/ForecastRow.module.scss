@@ -1,40 +1,37 @@
 .tileListRoot {
 	display: grid;
-	grid-template-columns: repeat(6, 1fr);
-	gap: 0.5rem;
+	grid-template-columns: repeat(12, 1fr);
+	gap: 4px;
 }
 
 .tile {
 	flex: 1;
-	border: 1px solid #eee;
 	font-weight: bold;
 
 	text-align: center;
 
 	line-height: 1;
-	gap: 0;
-
-	padding: 0.25rem 0;
+	gap: 2px;
 }
 
 .icon img {
-	width: 2.4rem;
+	width: 46px;
 }
 
 .label {
-	font-size: 1rem;
+	font-size: 18px;
 	opacity: 0.7;
 }
 
 .value {
-	font-size: 1.3rem;
-	line-height: 1.2rem;
+	font-size: 30px;
+	line-height: 1.1;
 	font-weight: bold;
 }
 
 .subValue {
-	font-size: 0.9rem;
-	opacity: 0.9;
+	font-size: 20px;
+	opacity: 0.6;
 }
 
 .subWrap {

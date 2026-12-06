@@ -1,0 +1,109 @@
+import { useApi } from "@/Contexts/ApiContext";
+import { DateTimeToHourLabel } from "@/scripts/helpers";
+import { CodeToConditionName } from "@/types/string-types";
+import { useMemo } from "preact/compat";
+import styles from "./Alerts.module.scss";
+
+const ForecastAlerts = () => {
+	//#region Context / Hooks Grabbing
+	const { data } = useApi();
+	//#endregion Context / Hooks Grabbing
+
+	//#region State
+	const alerts = useMemo<string[]>(() => {
+		if (data?.current == undefined) {
+			return [];
+		}
+		let result: string[] = [];
+
+		const { current } = data;
+
+		const precipStart = data.forecast.find((f) => f.precipPercent > 10);
+		if (precipStart != null) {
+			const startTimeString = DateTimeToHourLabel(precipStart.time);
+
+			let startLabel = startTimeString;
+
+			if (current.precipPercent >= 10) {
+				// Some trickery to see if it's currently raining,
+				// and if so, use "now" relative timing
+				const precipStartTs = new Date(precipStart.time);
+				precipStartTs.setMinutes(precipStartTs.getMinutes() - 60);
+				if (precipStartTs < new Date()) {
+					startLabel = "now";
+				}
+			}
+
+			// Find end time
+			const precipEnd = data.forecast.findLast((f) => f.precipPercent > 5);
+			const endLabel = precipEnd == null ? null : DateTimeToHourLabel(precipEnd.time);
+
+			let message = `at ${startLabel}`;
+			if (startLabel == "now") {
+				message = `until ${endLabel}`;
+			} else if (startTimeString != endLabel) {
+				message = `${startLabel} to ${endLabel}`;
+			}
+
+			const precipType = precipStart.feelsLikeTemp <= 32 ? "Snow" : "Rain";
+			result.push(`${precipType} ${message}`);
+		}
+
+		if (data.current.windSpeed >= 8) {
+			result.push("Windy");
+		}
+
+		const forecastValues: Map<string, number> = new Map();
+
+		// Weather code checks
+		for (const hour of data.forecast) {
+			if (hour.uvIndex >= 3) {
+				forecastValues.set("High UV", 1);
+			}
+
+			const conditionName = CodeToConditionName(hour.code);
+
+			forecastValues.set(conditionName, (forecastValues.get(conditionName) ?? 0) + 1);
+		}
+
+		// Only show codes that are more than 1hr
+		for (const [key, val] of forecastValues) {
+			if (val > 1) {
+				result.push(key);
+			}
+		}
+
+		return result;
+	}, [data]);
+
+	const clockTime = useMemo<string>(() => {
+		return new Intl.DateTimeFormat("en-US", {
+			timeStyle: "short" // "12:04 PM"
+		})
+			.format(new Date())
+			.split(" ")[0];
+	}, []);
+	//#endregion
+
+	//#region Returns
+	return (
+		<div className={styles.headerBar}>
+			<div className={styles.alertsWrap}>
+				{alerts.map((alert, index) => {
+					return (
+						<div key={index} className={styles.alert}>
+							{alert}
+						</div>
+					);
+				})}
+			</div>
+
+			<div class={styles.clock}>
+				<span>{clockTime}</span>
+			</div>
+		</div>
+	);
+	//#endregion Returns
+};
+
+export default ForecastAlerts;

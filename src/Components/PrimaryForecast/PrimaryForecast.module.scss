@@ -1,69 +1,87 @@
 .root {
-	display: flex;
-	flex-flow: row nowrap;
-
+	display: grid;
+	grid-template-columns: 1fr 1fr;
 	align-items: center;
 	gap: 1rem;
+
+	flex-grow: 1;
 }
 
-.conditionIcon img {
+// #region Primary Summary
+.summary {
+	flex-grow: 1;
+
+	text-align: center;
+	font-weight: bold;
+
+	border-right: 2px solid black;
+
+	padding-right: 1rem;
+}
+
+.summaryIcon img {
 	width: 8rem;
 }
 
+.summaryValues {
+	flex-grow: 1;
+}
+
+.feelsLike {
+	font-size: 80px;
+}
+
+.tempRange {
+	font-size: 30px;
+	opacity: 0.7;
+}
+
+.smallUnit {
+	font-size: clamp(12px, 0.6em, 50px);
+	margin-left: 2px;
+}
+// #endregion
+
+// #region Summary Cells
 .itemsWrap {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 1rem;
-
-	width: 100%;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 4px;
 }
 
 .item {
 	display: flex;
 	flex-flow: column;
+	gap: 4px;
+	align-items: center;
 
 	font-weight: bold;
 
-	border: 1px solid #eee;
-	padding: 0.25rem;
+	padding: 0.5rem 0;
 }
 
 .label {
-	line-height: 1.2;
-	font-size: 1rem;
-	opacity: 0.7;
+	font-size: 1.25rem;
+	opacity: 0.5;
 }
 
 .value {
-	// Ensure content is always at the bottom right,
-	// regardless of size of other cells in the row
-	flex-grow: 1;
+	width: 100%;
+
 	display: flex;
-	justify-content: flex-end;
+	justify-content: center;
 	align-items: flex-end;
 
-	gap: 0.2rem;
+	gap: 4px;
 
 	position: relative;
 
-	font-size: 4.5rem;
-	line-height: 0.9;
+	font-size: 2.5rem;
+	line-height: 1;
 }
 
 .unit {
-	font-size: 1.5rem;
-	opacity: 0.7;
-
-	margin-bottom: 0.1em;
-
-	&Sup {
-		transform: translateY(-0.7em);
-	}
+	font-size: 0.6em;
+	opacity: 0.6;
 }
-
-// Sizing overrides
-.itemSecondary {
-	.value {
-		font-size: 3.5rem;
-	}
-}
+// #endregion

@@ -1,0 +1,31 @@
+.headerBar {
+	display: flex;
+	flex-flow: row nowrap;
+	align-items: flex-start;
+	justify-content: space-between;
+
+	gap: 12px;
+	border-bottom: 3px double black;
+	padding-bottom: 4px;
+}
+
+.alertsWrap {
+	display: flex;
+	flex-flow: row wrap;
+	gap: 4px;
+}
+
+.alert {
+	border-radius: 1em;
+	padding: 3px 1em;
+	border: 2px solid gray;
+
+	width: fit-content;
+	font-weight: bold;
+}
+
+.clock {
+	font-size: 1rem;
+	margin-top: 4px;
+	font-weight: bold;
+}

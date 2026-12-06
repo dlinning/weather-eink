@@ -127,7 +127,7 @@ export async function FetchOpenMeteoWeather({
 		const dailyAttrs: DailyWeatherFields = {
 			sunrise: FormatDateStringToLocalAmPm(dailyData.sunrise[dailyInfoIdx]),
 			sunset: FormatDateStringToLocalAmPm(dailyData.sunset[dailyInfoIdx]),
-			precip_total: dailyData.precipitation_sum[dailyInfoIdx].toFixed(1),
+			precip_total: Number(dailyData.precipitation_sum[dailyInfoIdx].toFixed(1)),
 			max_precip_prob: Math.round(dailyData.precipitation_probability_max[dailyInfoIdx]),
 			temp_range: `${Math.round(dailyData.temperature_2m_min[dailyInfoIdx])} - ${Math.round(dailyData.temperature_2m_max[dailyInfoIdx])}`
 		};
