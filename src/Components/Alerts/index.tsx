@@ -99,7 +99,8 @@ const ForecastAlerts = () => {
 			timeStyle: "short" // "12:04 PM"
 		})
 			.format(new Date())
-			.split(" ")[0];
+			.replace(" ", "")
+			.toLowerCase();
 	}, []);
 	//#endregion
 
@@ -115,7 +116,9 @@ const ForecastAlerts = () => {
 					);
 				})}
 			</div>
-
+			<span className={styles.sunriseSunset}>
+				{data?.day.sunrise} - {data?.day.sunset}
+			</span>
 			<div class={styles.clock}>
 				<span>{clockTime}</span>
 			</div>

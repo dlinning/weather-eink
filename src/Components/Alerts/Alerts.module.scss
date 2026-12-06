@@ -25,6 +25,16 @@
 	font-weight: bold;
 }
 
-.clock {
+.sunriseSunset {
 	font-size: 14px;
+	font-weight: bold;
+	opacity: 0.7;
+	min-width: 18ch;
+	text-align: center;
+}
+
+.clock {
+	font-size: 12px;
+	min-width: 6ch;
+	text-align: right;
 }
