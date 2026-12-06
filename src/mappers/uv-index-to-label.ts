@@ -5,6 +5,9 @@ type UvLabels = "Low" | "Med" | "High" | "Very High" | "Extreme";
  *
  * @param degree Degrees from 0 to 11+. If missing, returns "Low".
  * @returns UV Index "scale" value
+ *
+ * @example 3 // "Med"
+ * @example 8 // "Very High"
  */
 export function UvIndexToLabel(uvIndex: number): UvLabels {
 	if (isNaN(uvIndex)) {

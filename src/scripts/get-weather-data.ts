@@ -31,8 +31,7 @@ export async function FetchOpenMeteoWeather({
 			"is_day,apparent_temperature,precipitation_probability,precipitation,uv_index,weather_code",
 		current:
 			"is_day,temperature_2m,precipitation,apparent_temperature,wind_speed_10m,wind_direction_10m,relative_humidity_2m,precipitation,weather_code,uv_index",
-		daily:
-			"sunrise,sunset,precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min",
+		daily: "sunrise,sunset,rain_sum,showers_sum,snowfall_sum,temperature_2m_max,temperature_2m_min",
 		// Get the client's timezone
 		timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 		forecast_days: "2",
@@ -124,11 +123,15 @@ export async function FetchOpenMeteoWeather({
 
 		const dailyInfoIdx = dailyData.time.indexOf(currentDayString);
 
+		const combinedRain = dailyData.rain_sum[dailyInfoIdx] + dailyData.showers_sum[dailyInfoIdx];
+
 		const dailyAttrs: DailyWeatherFields = {
 			sunrise: FormatDateStringToLocalAmPm(dailyData.sunrise[dailyInfoIdx]),
 			sunset: FormatDateStringToLocalAmPm(dailyData.sunset[dailyInfoIdx]),
-			precip_total: Number(dailyData.precipitation_sum[dailyInfoIdx].toFixed(1)),
-			max_precip_prob: Math.round(dailyData.precipitation_probability_max[dailyInfoIdx]),
+			// Convert rain and snow to IN
+			rain_in_total: Number((combinedRain / 25.4).toFixed(2)),
+			snowfall_in_total: Number((dailyData.snowfall_sum[dailyInfoIdx] / 2.54).toFixed(2)),
+			//
 			temp_range: `${Math.round(dailyData.temperature_2m_min[dailyInfoIdx])} - ${Math.round(dailyData.temperature_2m_max[dailyInfoIdx])}`
 		};
 		//#endregion

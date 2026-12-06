@@ -21,14 +21,16 @@ export interface DailyWeatherFields {
 	sunset: string;
 
 	/**
-	 * @example 0.35
+	 * Total rain/shower fall in inches
+	 * @example 0.35 // "0.35in"
 	 */
-	precip_total: number;
+	rain_in_total: number;
 
 	/**
-	 * @example 49 // 49%
+	 * Snowfall in inches
+	 * @example 0.35 // "0.35in"
 	 */
-	max_precip_prob: number;
+	snowfall_in_total: number;
 
 	/** @example "-14 - 32" */
 	temp_range: string;
@@ -108,16 +110,32 @@ export interface MeteoRawResponse {
 		sunset: MeteoDateTime[];
 
 		/**
+		 * Total projected snowfall, in CM
+		 *
+		 * @example 0.73 // "0.73cm"
+		 */
+		snowfall_sum: number[];
+
+		/**
+		 * Total projected rainfall, in mm
+		 *
+		 * @example 0.73 // "0.73mm"
+		 */
+		rain_sum: number[];
+
+		/**
+		 * Total projected rain showers, in mm
+		 *
+		 * @example 0.73 // "0.73mm"
+		 */
+		showers_sum: number[];
+
+		/**
 		 * Total precipitation for the Day
 		 *
 		 * @example 0.89 // 0.89in
 		 */
 		precipitation_sum: number[];
-
-		/**
-		 * @example 100 // 100% chance
-		 */
-		precipitation_probability_max: number[];
 
 		/**
 		 * @example 45.0 // 45 degrees F

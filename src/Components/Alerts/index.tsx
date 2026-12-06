@@ -1,4 +1,5 @@
 import { useApi } from "@/Contexts/ApiContext";
+import { UvIndexToLabel } from "@/mappers/uv-index-to-label";
 import { DateTimeToHourLabel } from "@/scripts/helpers";
 import { CodeToConditionName } from "@/types/string-types";
 import { useMemo } from "preact/compat";
@@ -14,10 +15,20 @@ const ForecastAlerts = () => {
 		if (data?.current == undefined) {
 			return [];
 		}
-		let result: string[] = [];
+		let alertTexts: string[] = [];
 
-		const { current } = data;
+		const { current, day } = data;
 
+		// Snowfall
+		if (day.snowfall_in_total > 0.02) {
+			alertTexts.push(`${day.snowfall_in_total}" Snowfall`);
+		}
+
+		if (day.rain_in_total > 0.02) {
+			alertTexts.push(`${day.rain_in_total}" Rain`);
+		}
+
+		//#region Precipitation timing
 		const precipStart = data.forecast.find((f) => f.precipPercent > 10);
 		if (precipStart != null) {
 			const startTimeString = DateTimeToHourLabel(precipStart.time);
@@ -45,35 +56,42 @@ const ForecastAlerts = () => {
 				message = `${startLabel} to ${endLabel}`;
 			}
 
-			const precipType = precipStart.feelsLikeTemp <= 32 ? "Snow" : "Rain";
-			result.push(`${precipType} ${message}`);
+			const precipType = day.snowfall_in_total >= 0.01 ? "Snow" : "Rain";
+			alertTexts.push(`${precipType} ${message}`);
 		}
+		//#endregion
 
 		if (data.current.windSpeed >= 8) {
-			result.push("Windy");
+			alertTexts.push("Windy");
 		}
 
-		const forecastValues: Map<string, number> = new Map();
-
+		//#region Weather Code alerts
+		const weatherCodeNames: Map<string, number> = new Map();
+		let highestUv = 0;
 		// Weather code checks
 		for (const hour of data.forecast) {
-			if (hour.uvIndex >= 3) {
-				forecastValues.set("High UV", 1);
+			if (hour.uvIndex > highestUv) {
+				highestUv = hour.uvIndex;
 			}
 
 			const conditionName = CodeToConditionName(hour.code);
 
-			forecastValues.set(conditionName, (forecastValues.get(conditionName) ?? 0) + 1);
+			weatherCodeNames.set(conditionName, (weatherCodeNames.get(conditionName) ?? 0) + 1);
 		}
 
 		// Only show codes that are more than 1hr
-		for (const [key, val] of forecastValues) {
+		for (const [key, val] of weatherCodeNames) {
 			if (val > 1) {
-				result.push(key);
+				alertTexts.push(key);
 			}
 		}
+		//#endregion
 
-		return result;
+		if (highestUv > 2) {
+			alertTexts.push(`${UvIndexToLabel(highestUv)} UV`);
+		}
+
+		return alertTexts;
 	}, [data]);
 
 	const clockTime = useMemo<string>(() => {

@@ -12,15 +12,21 @@ const ForecastTile = ({ item }: ForecastTileProps) => {
 	return (
 		<div className={`${styles.tile} flex-col`}>
 			<div className={styles.label}>{item.label}</div>
+			<div className={styles.tileContent}>
+				<WeatherConditionIcon codeAndDay={item} className={styles.icon} />
 
-			<WeatherConditionIcon codeAndDay={item} className={styles.icon} />
+				<div className="flex-col mb">
+					<div className={styles.value}>
+						{item.feelsLikeTemp}
+						<sup>°</sup>
+					</div>
+				</div>
+			</div>
 
-			<div className={styles.value}>{item.feelsLikeTemp}°</div>
-
-			<div className={`${styles.subWrap} flex-row jcc`}>
+			<div className={styles.subWrap}>
 				{item.precipPercent > 0 && <span className={styles.subValue}>{item.precipPercent}%</span>}
 
-				{item.uvIndex > 2 && <span className={styles.subValue}>UV {item.uvIndex}</span>}
+				{item.uvIndex >= 2 && <span className={styles.subValue}>UV {item.uvIndex}</span>}
 			</div>
 		</div>
 	);
