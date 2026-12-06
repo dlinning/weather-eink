@@ -21,6 +21,11 @@ html {
 body {
 	background: #fff;
 	color: #000;
+
+	--black: #000;
+	--gray-1: #555;
+	--gray-2: #aaa;
+	--white: #fff;
 }
 
 #app {

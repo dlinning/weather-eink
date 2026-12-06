@@ -4,7 +4,7 @@
 	gap: 20px 4px;
 
 	// Adds horizontal line
-	row-rule: 1px solid #666;
+	row-rule: 1px solid var(--gray-1);
 }
 
 .tile {
@@ -65,6 +65,6 @@
 	// Ensures we reserve space, even if no children are present
 	min-height: 1rem;
 
-	column-rule: 1px solid #666;
+	column-rule: 1px solid var(--gray-1);
 	column-gap: 0.5rem;
 }
