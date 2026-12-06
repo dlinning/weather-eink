@@ -5,7 +5,6 @@
 	justify-content: space-between;
 
 	gap: 12px;
-	border-bottom: 3px double black;
 	padding-bottom: 4px;
 }
 
@@ -18,14 +17,13 @@
 .alert {
 	border-radius: 1em;
 	padding: 3px 1em;
-	border: 2px solid gray;
+	border: 1px solid black;
 
 	width: fit-content;
 	font-weight: bold;
 }
 
 .clock {
-	font-size: 1rem;
-	margin-top: 4px;
-	font-weight: bold;
+	font-size: 14px;
+	margin-top: 6px;
 }
