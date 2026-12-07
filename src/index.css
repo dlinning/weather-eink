@@ -33,7 +33,7 @@ body {
 	overflow-y: auto;
 
 	/* Insets all the content equally */
-	padding: 0.5rem;
+	padding: 0 0.5rem 0.5rem;
 
 	/* Centers on the screen, top/bottom extra to avoid cutoff */
 	margin-inline: auto;
