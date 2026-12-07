@@ -1,8 +1,12 @@
 .main {
 	display: flex;
 	flex-flow: column nowrap;
+	justify-content: space-between;
 
 	gap: 1rem;
+
+	// Horizontal line between sections
+	row-rule: 1px solid #aaa;
 
 	height: calc(100% - 1rem);
 }

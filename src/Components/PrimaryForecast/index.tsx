@@ -1,14 +1,22 @@
+import WeatherConditionIcon from "@/Components/ConditionIcon";
 import { useApi } from "@/Contexts/ApiContext";
 import { UvIndexToLabel } from "@/mappers/uv-index-to-label";
 import type { ReactNode } from "preact/compat";
 import { useMemo } from "preact/hooks";
-import PrimaryForecast_Main from "./DailySummary";
 import styles from "./PrimaryForecast.module.scss";
 
 interface ICellProps {
 	label: string;
+	isSecondary: boolean;
 	value: ReactNode;
 	unit: string;
+
+	/**
+	 * If true, unit will be in <sup>.
+	 *
+	 * Default is <span>
+	 */
+	unitSup?: true;
 }
 
 const PrimaryForecast = () => {
@@ -18,35 +26,55 @@ const PrimaryForecast = () => {
 
 	//#region State
 	const cells = useMemo<ICellProps[]>(() => {
-		if (data?.current == undefined) {
+		if (data == undefined || data.current == undefined) {
 			return [];
 		}
 
-		const {
-			current,
-			units: { windSpeed: windUnits }
-		} = data;
+		const { units, current } = data ?? {};
 
 		return [
 			{
-				label: "Precip",
-				value: current.precipPercent,
-				unit: "%"
-			},
-			{
-				label: `Wind ${current.windDir}`,
-				value: current.windSpeed,
-				unit: windUnits ?? ""
+				label: "Feels Like",
+				isSecondary: false,
+				value: current.feelsLikeTemp,
+				unit: units.temperature,
+				unitSup: true
 			},
 			{
 				label: "Humidity",
+				// 40-60% is "comfortable" and can likely be ignored
+				isSecondary: current.humidity >= 40 && current.humidity <= 60,
 				value: current.humidity,
 				unit: "%"
 			},
 			{
+				label: "Precip",
+				// High enough chance of rain to care
+				isSecondary: current.precipPercent <= 10,
+				value: current.precipPercent,
+				unit: "%"
+			},
+			{
+				label: "Real Temp",
+				// Make smaller when the temperature difference is small
+				isSecondary: true,
+				value: current.realTemp,
+				unit: "°",
+				unitSup: true
+			},
+			{
 				label: "UV Index",
+				// Don't care if "low"
+				isSecondary: UvIndexToLabel(current.uvIndex) == "Low",
 				value: current.uvIndex,
 				unit: UvIndexToLabel(current.uvIndex)
+			},
+			{
+				label: `Wind ${current.windDir}`,
+				// Not too fast of wind
+				isSecondary: true,
+				value: current.windSpeed,
+				unit: "mph"
 			}
 		];
 	}, [data?.current]);
@@ -59,16 +87,23 @@ const PrimaryForecast = () => {
 
 	return (
 		<div className={styles.root}>
-			<PrimaryForecast_Main />
+			<div>
+				<WeatherConditionIcon codeAndDay={data.current} className={styles.conditionIcon} />
+			</div>
 
 			<div className={styles.itemsWrap}>
 				{cells.map((cell) => {
 					return (
-						<div key={cell.label} className={styles.item}>
+						<div
+							key={cell.label}
+							className={`${styles.item} ${cell.isSecondary ? styles.itemSecondary : ""}`}
+						>
 							<span className={styles.label}>{cell.label}</span>
 							<div className={styles.value}>
 								<span>{cell.value}</span>
-								<span className={styles.unit}>{cell.unit}</span>
+								<span className={`${styles.unit} ${cell.unitSup ? styles.unitSup : ""}`}>
+									{cell.unit}
+								</span>
 							</div>
 						</div>
 					);

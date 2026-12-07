@@ -1,87 +1,68 @@
 .root {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
+	display: flex;
+	flex-flow: row nowrap;
+
 	align-items: center;
 	gap: 1rem;
-
-	flex-grow: 1;
 }
 
-// #region Primary Summary
-.summary {
-	flex-grow: 1;
-
-	text-align: center;
-	font-weight: bold;
-
-	border-right: 2px solid var(--black);
-
-	padding-right: 1rem;
-}
-
-.summaryIcon img {
+.conditionIcon img {
 	width: 8rem;
 }
 
-.summaryValues {
-	flex-grow: 1;
-}
-
-.feelsLike {
-	font-size: 85px;
-}
-
-.tempRange {
-	font-size: 32px;
-	opacity: 0.7;
-}
-
-.smallUnit {
-	font-size: clamp(12px, 0.6em, 50px);
-	margin-left: 2px;
-}
-// #endregion
-
-// #region Summary Cells
 .itemsWrap {
 	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 4px;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 1rem;
+
+	width: 100%;
 }
 
 .item {
 	display: flex;
 	flex-flow: column;
-	gap: 4px;
-	align-items: center;
 
 	font-weight: bold;
 
-	padding: 0.5rem 0;
+	padding: 0.25rem;
 }
 
 .label {
-	font-size: 16px;
+	line-height: 1.2;
+	font-size: 1rem;
 	opacity: 0.7;
 }
 
 .value {
-	width: 100%;
-
+	// Ensure content is always at the bottom right,
+	// regardless of size of other cells in the row
+	flex-grow: 1;
 	display: flex;
-	justify-content: center;
+	justify-content: flex-end;
 	align-items: flex-end;
 
-	gap: 4px;
+	gap: 0.2rem;
 
 	position: relative;
 
-	font-size: 40px;
-	line-height: 1;
+	font-size: 4.5rem;
+	line-height: 0.9;
 }
 
 .unit {
-	font-size: 0.6em;
+	font-size: 1.5rem;
 	opacity: 0.7;
+
+	margin-bottom: 0.1em;
+
+	&Sup {
+		transform: translateY(-0.7em);
+	}
 }
-// #endregion
+
+// Sizing overrides
+.itemSecondary {
+	.value {
+		font-size: 3.5rem;
+	}
+}

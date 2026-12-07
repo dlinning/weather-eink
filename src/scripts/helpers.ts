@@ -10,7 +10,7 @@ export function DateTimeToHourLabel(dt: Date | string): string {
 		h -= 12;
 	}
 
-	return `${h}${d.getHours() < 12 ? "am" : "pm"}`;
+	return `${h} ${d.getHours() < 12 ? "AM" : "PM"}`;
 }
 
 type KeysOfType<T, V> = {

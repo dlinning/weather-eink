@@ -7,14 +7,14 @@
 	height: 100%;
 	width: 100%;
 
-	background-color: var(--white);
+	background-color: #fff;
 }
 
 .spinner {
 	width: clamp(100px, 25vw, 200px);
 	aspect-ratio: 1/1;
-	border: 32px solid var(--gray-2);
-	border-top-color: var(--gray-1);
+	border: 32px solid #ccc;
+	border-top-color: #333;
 	border-radius: 50%;
 	animation: spin 5s linear infinite;
 

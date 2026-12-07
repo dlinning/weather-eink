@@ -19,11 +19,12 @@ const ForecastAlerts = () => {
 
 		const { current, day } = data;
 
-		// Snowfall
+		// Snowfall total
 		if (day.snowfall_in_total > 0.02) {
 			alertTexts.push(`${day.snowfall_in_total}" Snowfall`);
 		}
 
+		// Rain total
 		if (day.rain_in_total > 0.02) {
 			alertTexts.push(`${day.rain_in_total}" Rain`);
 		}

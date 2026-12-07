@@ -6,10 +6,11 @@
 
 html {
 	font-size: 16px;
-	font-family: Verdana, sans-serif;
+	font-family: "Roboto", sans-serif;
 	font-optical-sizing: auto;
-	font-weight: 400;
+	font-weight: 500;
 	font-style: normal;
+	font-variation-settings: "wdth" 100;
 }
 
 * {
@@ -20,15 +21,10 @@ html {
 body {
 	background: #fff;
 	color: #000;
-
-	--black: #000;
-	--gray-1: #555;
-	--gray-2: #aaa;
-	--white: #fff;
 }
 
 #app {
-	max-width: 800px;
+	max-width: 770px;
 
 	position: relative;
 
@@ -37,10 +33,10 @@ body {
 	overflow-y: auto;
 
 	/* Insets all the content equally */
-	padding: 2px;
+	padding: 0.5rem;
 
 	/* Centers on the screen, top/bottom extra to avoid cutoff */
-	margin-block: 8px;
+	margin-block: 0.5rem;
 	margin-inline: auto;
 
 	/* Helper line to see the e-Ink screen when developing */

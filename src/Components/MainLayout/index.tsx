@@ -7,6 +7,7 @@ const MainLayout = () => {
 	return (
 		<div className={styles.main}>
 			<ForecastAlerts />
+
 			<PrimaryForecast />
 
 			<ForecastTileList />
