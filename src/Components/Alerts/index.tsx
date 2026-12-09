@@ -19,15 +19,27 @@ const ForecastAlerts = () => {
 
 		const { current, day } = data;
 
-		// Snowfall total
-		if (day.snowfall_in_total > 0.02) {
-			alertTexts.push(`${day.snowfall_in_total}" Snowfall`);
+		//#region Weather Code alerts
+		const weatherCodeNames: Map<string, number> = new Map();
+		let highestUv = 0;
+		// Weather code checks
+		for (const hour of data.forecast) {
+			if (hour.uvIndex > highestUv) {
+				highestUv = hour.uvIndex;
+			}
+
+			const conditionName = CodeToConditionName(hour.code);
+
+			weatherCodeNames.set(conditionName, (weatherCodeNames.get(conditionName) ?? 0) + 1);
 		}
 
-		// Rain total
-		if (day.rain_in_total > 0.02) {
-			alertTexts.push(`${day.rain_in_total}" Rain`);
+		// Only show codes that are more than 1hr
+		for (const [key, val] of weatherCodeNames) {
+			if (val > 1) {
+				alertTexts.push(key);
+			}
 		}
+		//#endregion
 
 		//#region Precipitation timing
 		const precipStart = data.forecast.find((f) => f.precipPercent > 10);
@@ -62,33 +74,21 @@ const ForecastAlerts = () => {
 		}
 		//#endregion
 
+		// Snowfall total
+		if (day.snowfall_in_total > 0.02) {
+			alertTexts.push(`${day.snowfall_in_total}" Snowfall`);
+		}
+
+		// Rain total
+		if (day.rain_in_total > 0.02) {
+			alertTexts.push(`${day.rain_in_total}" Rain`);
+		}
+
 		if (data.current.windSpeed >= 8) {
 			alertTexts.push("Windy");
 		}
 
-		//#region Weather Code alerts
-		const weatherCodeNames: Map<string, number> = new Map();
-		let highestUv = 0;
-		// Weather code checks
-		for (const hour of data.forecast) {
-			if (hour.uvIndex > highestUv) {
-				highestUv = hour.uvIndex;
-			}
-
-			const conditionName = CodeToConditionName(hour.code);
-
-			weatherCodeNames.set(conditionName, (weatherCodeNames.get(conditionName) ?? 0) + 1);
-		}
-
-		// Only show codes that are more than 1hr
-		for (const [key, val] of weatherCodeNames) {
-			if (val > 1) {
-				alertTexts.push(key);
-			}
-		}
-		//#endregion
-
-		if (highestUv > 2) {
+		if (highestUv >= 2) {
 			alertTexts.push(`${UvIndexToLabel(highestUv)} UV`);
 		}
 
@@ -100,8 +100,7 @@ const ForecastAlerts = () => {
 			timeStyle: "short" // "12:04 PM"
 		})
 			.format(new Date())
-			.replace(" ", "")
-			.toLowerCase();
+			.split(" ")[0];
 	}, []);
 	//#endregion
 

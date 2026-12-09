@@ -5,21 +5,24 @@
 	justify-content: space-between;
 
 	gap: 12px;
-	padding-bottom: 4px;
+	padding-top: 2px;
 }
 
 .alertsWrap {
 	display: flex;
 	flex-flow: row wrap;
 	gap: 4px;
+	flex-grow: 1;
+
+	column-rule: 1px solid #000;
+	padding-top: 2px;
 }
 
 .alert {
-	font-size: 15px;
+	font-size: 16px;
 	padding: 2px 6px;
 
 	box-sizing: border-box;
-	border: 1px solid #000;
 
 	width: fit-content;
 	font-weight: bold;
@@ -30,7 +33,6 @@
 	font-weight: bold;
 	opacity: 0.7;
 	min-width: 18ch;
-	text-align: center;
 }
 
 .clock {
