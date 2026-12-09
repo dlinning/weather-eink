@@ -165,16 +165,44 @@ i2c:
   scl: GPIO20
   sda: GPIO19
 
+# Necessary until PR is merged into main,
+# https://github.com/esphome/esphome/pull/21757
+# Adds 4-gray support to the epaper_spi
+external_components:
+  - source: github://pr#21757
+    components: [epaper_spi]
+    refresh: 1h
+
 display:
   - platform: epaper_spi
     id: eink_dsp
-    model: Seeed-reTerminal-E1001
+    model: waveshare-7.5in-v2-gray4
+    data_rate: 4MHz
     cs_pin: GPIO10
+    dc_pin: GPIO11
+    reset_pin:
+      number: GPIO12
+      inverted: false
+    busy_pin:
+      number: GPIO13
+      inverted: true
     update_interval: never
     pages:
       - id: image_page
         lambda: |-
           it.image(0, 0, id(dashboard_img));
+
+# Uncomment once above PR is merged in
+# display:
+#   - platform: epaper_spi
+#     id: eink_dsp
+#     model: Seeed-reTerminal-E1001
+#     cs_pin: GPIO10
+#     update_interval: never
+#     pages:
+#       - id: image_page
+#         lambda: |-
+#           it.image(0, 0, id(dashboard_img));
 
 # Expose the Battery info to Home Assistant
 output:
@@ -218,18 +246,11 @@ sensor:
     lambda: "return id(battery_voltage).state;"
     filters:
       - calibrate_linear:
-          - 4.15 -> 100.0
-          - 3.96 -> 90.0
-          - 3.91 -> 80.0
-          - 3.85 -> 70.0
-          - 3.80 -> 60.0
-          - 3.75 -> 50.0
-          - 3.68 -> 40.0
-          - 3.58 -> 30.0
-          - 3.49 -> 20.0
-          - 3.41 -> 10.0
-          - 3.30 -> 5.0
           - 3.27 -> 0.0
+          - 3.41 -> 10.0
+          - 3.75 -> 50.0
+          - 3.96 -> 90.0
+          - 4.15 -> 100.0
       - clamp:
           min_value: 0
           max_value: 100
