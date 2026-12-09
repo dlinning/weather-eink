@@ -23,23 +23,24 @@
 
 .label {
 	font-size: 1rem;
-	opacity: 0.7;
+	color: #555;
 }
 
 .value {
 	font-size: 1.3rem;
 	line-height: 1.2rem;
 	font-weight: bold;
+	color: #555;
 }
 
 .subValue {
 	font-size: 0.9rem;
-	opacity: 0.9;
+	color: #555;
 }
 
 .subWrap {
 	> * + * {
-		border-left: 1px solid #777;
+		border-left: 1px solid #aaa;
 		margin-left: 0.25rem;
 		padding-left: 0.25rem;
 	}

@@ -14,7 +14,7 @@
 	gap: 4px;
 	flex-grow: 1;
 
-	column-rule: 1px solid #000;
+	column-rule: 1px solid #aaa;
 	padding-top: 2px;
 }
 
@@ -31,7 +31,7 @@
 .sunriseSunset {
 	font-size: 14px;
 	font-weight: bold;
-	opacity: 0.7;
+	color: #555;
 	min-width: 18ch;
 }
 
@@ -40,4 +40,5 @@
 	font-weight: bold;
 	min-width: 6ch;
 	text-align: right;
+	color: #aaa;
 }
