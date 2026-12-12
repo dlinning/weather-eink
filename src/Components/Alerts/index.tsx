@@ -22,6 +22,7 @@ const ForecastAlerts = () => {
 		//#region Weather Code alerts
 		const weatherCodeNames: Map<string, number> = new Map();
 		let highestUv = 0;
+
 		// Weather code checks
 		for (const hour of data.forecast) {
 			if (hour.uvIndex > highestUv) {
@@ -33,11 +34,17 @@ const ForecastAlerts = () => {
 			weatherCodeNames.set(conditionName, (weatherCodeNames.get(conditionName) ?? 0) + 1);
 		}
 
-		// Only show codes that are more than 1hr
+		// Only show the most common Condition
+		let maxCodeVal = 0;
+		let maxCodeName = "";
 		for (const [key, val] of weatherCodeNames) {
-			if (val > 1) {
-				alertTexts.push(key);
+			if (val > maxCodeVal) {
+				maxCodeName = key;
+				maxCodeVal = val;
 			}
+		}
+		if (maxCodeName.length > 0) {
+			alertTexts.push(maxCodeName);
 		}
 		//#endregion
 
@@ -84,11 +91,12 @@ const ForecastAlerts = () => {
 			alertTexts.push(`${day.rain_in_total}" Rain`);
 		}
 
+		// Current wind speed
 		if (data.current.windSpeed >= 8) {
 			alertTexts.push("Windy");
 		}
 
-		if (highestUv >= 2) {
+		if (highestUv >= 3) {
 			alertTexts.push(`${UvIndexToLabel(highestUv)} UV`);
 		}
 
